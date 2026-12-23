@@ -575,6 +575,63 @@ test('polka::options::onError', async t => {
 	});
 });
 
+test('polka::error handling after async next', async t => {
+	t.plan(2);
+
+	let app = polka();
+	app.use((req, res, next) => setImmediate(next));
+	app.use(() => {
+		throw new Error('boom');
+	});
+
+	let uri = listen(app);
+	await axios.get(uri).catch(err => {
+		let r = err.response;
+		t.is(r.status, 500, '~> response gets the error status');
+		t.is(r.data, 'boom', '~> response gets the error message');
+	});
+	app.server.close();
+});
+
+test('polka::error handling in onNoMatch without middleware', async t => {
+	t.plan(2);
+
+	let app = polka({
+		onNoMatch() {
+			throw new Error('boom');
+		}
+	});
+
+	let uri = listen(app);
+	await axios.get(uri).catch(err => {
+		let r = err.response;
+		t.is(r.status, 500, '~> response gets the error status');
+		t.is(r.data, 'boom', '~> response gets the error message');
+	});
+	app.server.close();
+});
+
+test('polka::middleware can await next()', async t => {
+	t.plan(1);
+
+	let order = [];
+	let app = polka();
+	app.use(async (req, res, next) => {
+		await next();
+		order.push('middleware');
+		res.end();
+	});
+	app.get('/', async () => {
+		await new Promise(r => setTimeout(r, 10));
+		order.push('handler');
+	});
+
+	let uri = listen(app);
+	await axios.get(uri);
+	t.same(order, ['handler', 'middleware'], '~> waits for the next function');
+	app.server.close();
+});
+
 test('polka::options::onNoMatch', async t => {
 	t.plan(6);
 

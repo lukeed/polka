@@ -415,7 +415,7 @@ Similarly, regardless of `statusCode`, an early response termination will also e
 
 There are three ways to "throw" an error from within a middleware function.
 
-> **Hint:** None of them use `throw` :joy_cat:
+> **Hint:** A synchronous `throw` is also caught & sent to [`options.onError`](#optionsonerror). An error inside a callback or a rejected Promise is not, so pass it to `next()`.
 
 1. **Pass any string to `next()`**
 
@@ -556,7 +556,7 @@ There are, however, a few main differences. Polka does not support or offer:
 
     Most templating engines can be incorporated into middleware functions or used directly within a route handler.
 
-3) **The ability to `throw` from within middleware.**
+3) **The ability to `throw` from within asynchronous middleware.**
 
     However, all other forms of middleware-errors are supported. (See [Middleware Errors](#middleware-errors).)
 
