@@ -87,15 +87,13 @@ class Polka extends Router {
 		// Grab addl values from `info`
 		req.search = info.search;
 		req.query = parse(info.query);
-		// Exit if only a single function
+		// Loop thru all middleware
 		let i=0, len=arr.length, num=fns.length;
-		if (len === i && num === 1) return fns[0](req, res);
-		// Otherwise loop thru all middleware
 		let next = err => err ? this.onError(err, req, res, next) : loop();
 		let loop = _ => {
 			if (res.finished || i >= len) return;
 			try {
-				arr[i++](req, res, next);
+				return arr[i++](req, res, next);
 			} catch (err) {
 				this.onError(err, req, res, next);
 			}
