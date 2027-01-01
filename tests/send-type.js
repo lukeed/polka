@@ -207,3 +207,24 @@ test('polka/send-type::usage (Stream – respect existing header)', t => {
 	t.same(out, rw, 'returns the "response" to itself');
 	t.is(rw.headers[TYPE.toLowerCase()], 'custom/stream', 'maintains `Content-Type: custom/stream` header');
 });
+
+test('polka/send-type::usage (Stream – custom code)', t => {
+	t.plan(3);
+
+	let input = join(__dirname, 'url.js');
+	let output = join(__dirname, 'out-custom-code.js');
+
+	let rw = fs.createWriteStream(output);
+	rw.headers = {};
+	rw.setHeader = (key, val) => { rw.headers[key] = val; };
+	rw.getHeader = (key) => rw.headers[key];
+
+	let rr = fs.createReadStream(input).on('end', () => {
+		fs.unlinkSync(output); // ~> cleanup
+	});
+
+	let out = send(rw, 206, rr, { 'Content-Type': 'video/mp4' });
+	t.same(out, rw, 'returns the "response" to itself');
+	t.is(rw.statusCode, 206, 'applies the custom statusCode');
+	t.is(rw.headers[TYPE.toLowerCase()], 'video/mp4', 'applies custom `Content-Type` header');
+});
