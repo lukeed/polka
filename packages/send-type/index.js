@@ -13,6 +13,7 @@ module.exports = function (res, code=200, data='', headers={}) {
 
 	if (!!data && typeof data.pipe === 'function') {
 		obj[TYPE] = type || OSTREAM;
+		res.statusCode = code;
 		for (k in obj) {
 		  res.setHeader(k, obj[k]);
 		}
